@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard – Venture Lens</title>
+<meta name="description" content="Venture Lens startup dashboard — manage projects, analyze markets, assess risks."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-200:#bfdbfe;
+  --blue-500:#3b82f6;--blue-600:#2563eb;--blue-700:#1d4ed8;
+  --cyan-400:#22d3ee;--violet-500:#8b5cf6;--green-500:#22c55e;
+  --amber-500:#f59e0b;--red-500:#ef4444;--rose-500:#f43f5e;
+  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;
+  --gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --white:#fff;
+  --sidebar-w:260px;
+  --sidebar-collapsed-w:68px;
+  --radius:12px;--radius-lg:18px;
+  --shadow:0 1px 4px rgba(15,23,42,.08),0 4px 16px rgba(15,23,42,.06);
+  --shadow-md:0 4px 24px rgba(15,23,42,.10);
+  --trans:all .28s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--gray-800);display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--gray-900);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:50;
+  overflow:visible;
+  transition:width var(--trans),min-width var(--trans);
+}
+.sidebar.collapsed{
+  width:var(--sidebar-collapsed-w);
+  min-width:var(--sidebar-collapsed-w);
+}
+
+/* Scrollable inner so overflow:visible works for tooltips */
+.sidebar-inner{display:flex;flex-direction:column;height:100%;overflow-y:auto;overflow-x:visible}
+
+/* Brand row */
+.sidebar-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:20px 16px 18px;border-bottom:1px solid rgba(255,255,255,.07);
+  min-height:64px;
+  position:relative;
+}
+.brand-ico{
+  width:36px;height:36px;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(37,99,235,.40);
+}
+.brand-ico svg{width:18px;height:18px}
+.brand-txt{
+  font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;
+  transition:opacity var(--trans),width var(--trans);
+  opacity:1;
+}
+.brand-txt span{color:rgba(255,255,255,.45);font-weight:400}
+.sidebar.collapsed .brand-txt{opacity:0;width:0;pointer-events:none}
+
+/* Toggle button */
+.sidebar-toggle{
+  position:absolute;
+  right:-13px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:50%;
+  background:var(--blue-600);
+  border:2px solid var(--gray-900);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:var(--trans);
+  color:#fff;flex-shrink:0;z-index:60;
+  box-shadow:0 2px 8px rgba(37,99,235,.45);
+}
+.sidebar-toggle:hover{background:var(--blue-500);transform:translateY(-50%) scale(1.1)}
+.sidebar-toggle svg{width:12px;height:12px;transition:transform var(--trans);flex-shrink:0}
+.sidebar.collapsed .sidebar-toggle svg{transform:rotate(180deg)}
+
+/* Section label */
+.sidebar-section{
+  padding:20px 16px 6px;
+  font-size:.62rem;font-weight:700;
+  color:rgba(255,255,255,.25);letter-spacing:.12em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;
+  transition:opacity var(--trans);
+}
+.sidebar.collapsed .sidebar-section{opacity:0;height:0;padding:0;pointer-events:none}
+
+/* Nav items */
+.nav-item-wrap{position:relative}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;margin:2px 8px;border-radius:9px;
+  color:rgba(255,255,255,.60);font-size:.875rem;font-weight:500;
+  cursor:pointer;transition:var(--trans);text-decoration:none;
+  border:none;background:none;width:calc(100% - 16px);text-align:left;
+  white-space:nowrap;
+  position:relative;
+}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-label{overflow:hidden;transition:opacity var(--trans),max-width var(--trans);max-width:160px;opacity:1}
+.sidebar.collapsed .nav-label{opacity:0;max-width:0;pointer-events:none}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(59,130,246,.38),rgba(37,99,235,.22));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(59,130,246,.30);
+}
+.nav-item.active svg{filter:drop-shadow(0 0 4px rgba(96,165,250,.6))}
+.nav-item .badge{
+  margin-left:auto;background:var(--blue-600);color:#fff;
+  font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:99px;
+  transition:opacity var(--trans);
+}
+.sidebar.collapsed .nav-item .badge{opacity:0;pointer-events:none}
+
+/* Active left bar accent */
+.nav-item.active::before{
+  content:'';
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;background:var(--blue-400);
+  border-radius:0 3px 3px 0;border-radius:3px;
+  opacity:1;
+}
+
+/* Tooltip on collapsed */
+.nav-tooltip{
+  position:absolute;
+  left:calc(100% + 12px);
+  top:50%;transform:translateY(-50%);
+  background:var(--gray-800);
+  color:#fff;
+  font-size:.78rem;font-weight:600;
+  padding:6px 12px;
+  border-radius:8px;
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;
+  z-index:200;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.08);
+  transition:opacity .15s ease;
+}
+.nav-tooltip::before{
+  content:'';
+  position:absolute;
+  right:100%;top:50%;transform:translateY(-50%);
+  border:5px solid transparent;
+  border-right-color:var(--gray-800);
+}
+.sidebar.collapsed .nav-item-wrap:hover .nav-tooltip{opacity:1}
+.sidebar.collapsed .user-wrap:hover .nav-tooltip{opacity:1}
+
+/* Footer */
+.sidebar-footer{margin-top:auto;padding:10px 8px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.user-wrap{position:relative}
+.user-row{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;
+  cursor:pointer;transition:var(--trans);
+}
+.user-row:hover{background:rgba(255,255,255,.07)}
+.user-av{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,#60a5fa,#818cf8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;color:#fff;
+}
+.user-info{overflow:hidden;transition:opacity var(--trans),max-width var(--trans);max-width:160px;opacity:1}
+.sidebar.collapsed .user-info{opacity:0;max-width:0;pointer-events:none}
+.user-name{font-size:.82rem;font-weight:600;color:#fff;white-space:nowrap}
+.user-role{font-size:.72rem;color:rgba(255,255,255,.40);white-space:nowrap}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--trans)}
+.main.expanded{margin-left:var(--sidebar-collapsed-w)}
+
+/* Top bar */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(248,250,252,.90);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--gray-200);
+  padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;
+}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--gray-900)}
+.topbar-sub{font-size:.8rem;color:var(--gray-500);margin-left:4px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.search-wrap{
+  display:flex;align-items:center;gap:8px;
+  background:var(--white);border:1.5px solid var(--gray-200);
+  border-radius:10px;padding:8px 14px;width:220px;transition:var(--trans);
+}
+.search-wrap:focus-within{border-color:var(--blue-400);box-shadow:0 0 0 3px rgba(59,130,246,.10)}
+.search-wrap svg{width:16px;height:16px;color:var(--gray-400);flex-shrink:0}
+.search-wrap input{border:none;outline:none;background:transparent;font-family:'Inter',sans-serif;
+  font-size:.84rem;color:var(--gray-700);width:100%}
+.search-wrap input::placeholder{color:var(--gray-400)}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1.5px solid var(--gray-200);
+  background:var(--white);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:var(--trans);color:var(--gray-600);position:relative;
+}
+.icon-btn:hover{border-color:var(--blue-300);color:var(--blue-600);background:var(--blue-50)}
+.icon-btn svg{width:18px;height:18px}
+.notif-dot{
+  position:absolute;top:6px;right:6px;width:7px;height:7px;
+  background:var(--red-500);border-radius:50%;border:1.5px solid #fff;
+}
+.btn-primary{
+  display:flex;align-items:center;gap:7px;
+  background:linear-gradient(135deg,var(--blue-500),var(--blue-700));
+  color:#fff;border:none;border-radius:10px;
+  padding:10px 18px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;
+  cursor:pointer;transition:var(--trans);box-shadow:0 4px 14px rgba(37,99,235,.30);
+  white-space:nowrap;
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.40)}
+.btn-primary svg{width:16px;height:16px}
+
+/* Content */
+.content{padding:28px 32px 48px;flex:1}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{
+  background:var(--white);border-radius:var(--radius-lg);padding:20px 22px;
+  box-shadow:var(--shadow);border:1px solid var(--gray-100);
+  display:flex;align-items:flex-start;gap:14px;transition:var(--trans);
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.stat-icon svg{width:20px;height:20px}
+.si-blue{background:var(--blue-50);color:var(--blue-600)}
+.si-violet{background:#f5f3ff;color:var(--violet-500)}
+.si-green{background:#f0fdf4;color:var(--green-500)}
+.si-amber{background:#fffbeb;color:var(--amber-500)}
+.stat-val{font-size:1.55rem;font-weight:800;color:var(--gray-900);line-height:1}
+.stat-lbl{font-size:.78rem;color:var(--gray-500);margin-top:4px}
+.stat-change{
+  font-size:.72rem;font-weight:600;margin-top:8px;
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:99px;
+}
+.up{background:#f0fdf4;color:#16a34a}
+.dn{background:#fff1f2;color:#e11d48}
+
+/* Section header */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-title{font-size:1rem;font-weight:700;color:var(--gray-900)}
+.section-sub{font-size:.8rem;color:var(--gray-500);margin-top:2px}
+.filter-row{display:flex;gap:8px}
+.filter-btn{
+  padding:7px 14px;border-radius:8px;border:1.5px solid var(--gray-200);
+  background:var(--white);color:var(--gray-600);font-family:'Inter',sans-serif;
+  font-size:.8rem;font-weight:600;cursor:pointer;transition:var(--trans);
+}
+.filter-btn.active,.filter-btn:hover{
+  background:var(--blue-600);color:#fff;border-color:var(--blue-600);
+}
+
+/* Project grid */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+
+.project-card{
+  background:var(--white);border-radius:var(--radius-lg);
+  border:1px solid var(--gray-100);box-shadow:var(--shadow);
+  overflow:hidden;transition:var(--trans);cursor:pointer;display:flex;flex-direction:column;
+}
+.project-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--blue-200)}
+
+.card-top{padding:20px 20px 0}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.card-category{
+  font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:4px 10px;border-radius:99px;margin-bottom:10px;display:inline-block;
+}
+.cat-tech{background:var(--blue-50);color:var(--blue-700)}
+.cat-health{background:#f0fdf4;color:#15803d}
+.cat-fin{background:#fffbeb;color:#b45309}
+.cat-edu{background:#fdf4ff;color:#9333ea}
+.cat-green{background:#ecfdf5;color:#065f46}
+.cat-retail{background:#fff1f2;color:#be123c}
+
+.card-title{font-size:1rem;font-weight:700;color:var(--gray-900);margin-bottom:6px;line-height:1.3}
+.card-desc{font-size:.8rem;color:var(--gray-500);line-height:1.6;margin-bottom:14px}
+
+/* IRI score */
+.iri-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.iri-label{font-size:.72rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.iri-bar-wrap{flex:1;height:6px;background:var(--gray-100);border-radius:99px;overflow:hidden}
+.iri-bar{height:100%;border-radius:99px;transition:width 1s ease}
+.iri-val{font-size:.82rem;font-weight:800;white-space:nowrap}
+.iri-high .iri-bar{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.iri-high .iri-val{color:#16a34a}
+.iri-mid .iri-bar{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.iri-mid .iri-val{color:#d97706}
+.iri-low .iri-bar{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.iri-low .iri-val{color:#dc2626}
+
+.card-divider{height:1px;background:var(--gray-100);margin:0 0 14px}
+
+/* Founder + meta */
+.card-meta{padding:0 20px 16px;display:flex;align-items:center;justify-content:space-between}
+.founder-row{display:flex;align-items:center;gap:8px}
+.founder-av{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.founder-name{font-size:.78rem;font-weight:600;color:var(--gray-700)}
+.founder-role{font-size:.7rem;color:var(--gray-400)}
+.card-actions{display:flex;gap:6px}
+.btn-outline{
+  padding:6px 12px;border-radius:8px;border:1.5px solid var(--gray-200);
+  background:transparent;color:var(--gray-600);font-family:'Inter',sans-serif;
+  font-size:.75rem;font-weight:600;cursor:pointer;transition:var(--trans);
+}
+.btn-outline:hover{border-color:var(--blue-400);color:var(--blue-600);background:var(--blue-50)}
+.btn-sm-primary{
+  padding:6px 12px;border-radius:8px;border:none;
+  background:var(--blue-600);color:#fff;font-family:'Inter',sans-serif;
+  font-size:.75rem;font-weight:600;cursor:pointer;transition:var(--trans);
+}
+.btn-sm-primary:hover{background:var(--blue-700)}
+
+/* Stage tag */
+.stage-tag{
+  display:flex;align-items:center;gap:5px;
+  font-size:.7rem;font-weight:600;padding:3px 9px;border-radius:99px;
+}
+.stage-idea{background:#f5f3ff;color:var(--violet-500)}
+.stage-mvp{background:var(--blue-50);color:var(--blue-700)}
+.stage-growth{background:#f0fdf4;color:#15803d}
+.stage-scale{background:#fffbeb;color:#b45309}
+
+/* Card top right */
+.card-tr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* Empty state */
+.empty-state{
+  grid-column:1/-1;text-align:center;padding:60px 20px;
+  color:var(--gray-400);font-size:.9rem;
+}
+
+/* New project modal overlay */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(4px);
+  z-index:200;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--white);border-radius:var(--radius-lg);width:100%;max-width:500px;
+  padding:32px;box-shadow:0 24px 80px rgba(15,23,42,.20);
+  transform:translateY(20px);transition:transform .25s ease;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-title{font-size:1.15rem;font-weight:800;color:var(--gray-900)}
+.modal-close{
+  width:32px;height:32px;border-radius:8px;border:none;background:var(--gray-100);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-500);
+  transition:var(--trans);
+}
+.modal-close:hover{background:var(--gray-200)}
+.modal-close svg{width:16px;height:16px}
+.modal .input-group{margin-bottom:16px}
+.modal label{display:block;font-size:.78rem;font-weight:700;color:var(--gray-700);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.modal input,.modal select,.modal textarea{
+  width:100%;padding:11px 14px;border:1.5px solid var(--gray-200);
+  border-radius:10px;font-family:'Inter',sans-serif;font-size:.875rem;color:var(--gray-800);
+  background:var(--gray-50);outline:none;transition:var(--trans);resize:none;
+}
+.modal input:focus,.modal select:focus,.modal textarea:focus{
+  border-color:var(--blue-400);background:var(--white);
+  box-shadow:0 0 0 3px rgba(59,130,246,.10);
+}
+.modal-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn-ghost{
+  padding:10px 18px;border-radius:10px;border:1.5px solid var(--gray-200);
+  background:transparent;color:var(--gray-600);font-family:'Inter',sans-serif;
+  font-size:.875rem;font-weight:600;cursor:pointer;transition:var(--trans);
+}
+.btn-ghost:hover{background:var(--gray-100)}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:300;
+  background:var(--gray-900);color:#fff;border-radius:12px;
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 32px rgba(15,23,42,.25);
+  transform:translateX(120px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateX(0);opacity:1}
+.toast-icon{width:28px;height:28px;border-radius:8px;background:rgba(34,197,94,.2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#4ade80}
+.toast-icon svg{width:14px;height:14px}
+.toast-txt{font-size:.84rem;font-weight:600}
+
+/* Responsive */
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:780px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .content{padding:20px 16px 48px}
+  .topbar{padding:0 16px}
+  .search-wrap{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-inner">
+    <div class="sidebar-brand">
+      <div class="brand-ico">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" opacity=".9"/>
+          <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="brand-txt">Venture<span>Lens</span></span>
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-section">Workspace</div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item active" id="nav-projects" onclick="setNav('projects')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        <span class="nav-label">Projects</span>
+        <span class="badge">6</span>
+      </button>
+      <span class="nav-tooltip">Projects</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" id="nav-market" onclick="setNav('market')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span class="nav-label">Market Analysis</span>
+      </button>
+      <span class="nav-tooltip">Market Analysis</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" id="nav-financial" onclick="setNav('financial')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        <span class="nav-label">Financial Analysis</span>
+      </button>
+      <span class="nav-tooltip">Financial</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" id="nav-risk" onclick="setNav('risk')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span class="nav-label">Risk Assessment</span>
+      </button>
+      <span class="nav-tooltip">Risk Assessment</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <a class="nav-item" href="reports.html" id="nav-reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span class="nav-label">Reports</span>
+      </a>
+      <span class="nav-tooltip">Reports</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item-wrap">
+        <button class="nav-item" id="nav-logout" onclick="window.location.href='index.html'" style="color:rgba(248,113,113,.75)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-label">Logout</span>
+        </button>
+        <span class="nav-tooltip">Logout</span>
+      </div>
+      <div class="user-wrap">
+        <div class="user-row">
+          <div class="user-av">AK</div>
+          <div class="user-info">
+            <div class="user-name">Alex Kim</div>
+            <div class="user-role">Admin · Analyst</div>
+          </div>
+        </div>
+        <span class="nav-tooltip">Alex Kim</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main" id="main">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div>
+      <span class="topbar-title">Projects</span>
+      <span class="topbar-sub">/ Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="Search projects…" id="search-input" oninput="filterCards()" aria-label="Search projects"/>
+      </div>
+      <button class="icon-btn" id="btn-notif" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="btn-primary" id="btn-new-project" onclick="window.location.href='forms.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New Project
+      </button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <main class="content" id="main-content">
+
+    <!-- Stats -->
+    <div class="stats-row" aria-label="Key metrics">
+      <div class="stat-card">
+        <div class="stat-icon si-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">6</div>
+          <div class="stat-lbl">Total Projects</div>
+          <span class="stat-change up">↑ 2 this month</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">78.4</div>
+          <div class="stat-lbl">Avg IRI Score</div>
+          <span class="stat-change up">↑ 4.2 pts</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">14</div>
+          <div class="stat-lbl">Founders Tracked</div>
+          <span class="stat-change up">↑ 3 new</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">2</div>
+          <div class="stat-lbl">High-Risk Flagged</div>
+          <span class="stat-change dn">↑ 1 new flag</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects Section -->
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Projects</div>
+        <div class="section-sub">Sorted by IRI score · Last updated today</div>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter projects">
+        <button class="filter-btn active" id="f-all" onclick="setFilter('all')">All</button>
+        <button class="filter-btn" id="f-high" onclick="setFilter('high')">High IRI</button>
+        <button class="filter-btn" id="f-mid" onclick="setFilter('mid')">Medium IRI</button>
+        <button class="filter-btn" id="f-low" onclick="setFilter('low')">Low IRI</button>
+      </div>
+    </div>
+
+    <div class="projects-grid" id="projects-grid" aria-label="Project cards">
+      <!-- Injected by JS -->
+    </div>
+  </main>
+</div>
+
+<!-- ── NEW PROJECT MODAL ── -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title">Create New Project</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-row">
+      <div class="input-group">
+        <label for="m-title">Project Title</label>
+        <input id="m-title" type="text" placeholder="e.g. HealthTrack AI"/>
+      </div>
+      <div class="input-group">
+        <label for="m-founder">Founder Name</label>
+        <input id="m-founder" type="text" placeholder="e.g. Sarah Chen"/>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div class="input-group">
+        <label for="m-category">Category</label>
+        <select id="m-category">
+          <option value="tech">Technology</option>
+          <option value="health">Healthcare</option>
+          <option value="fin">FinTech</option>
+          <option value="edu">EdTech</option>
+          <option value="green">GreenTech</option>
+          <option value="retail">Retail</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="m-stage">Stage</label>
+        <select id="m-stage">
+          <option value="idea">Idea</option>
+          <option value="mvp">MVP</option>
+          <option value="growth">Growth</option>
+          <option value="scale">Scale</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="m-desc">Description</label>
+      <textarea id="m-desc" rows="3" placeholder="Brief overview of the project…"></textarea>
+    </div>
+    <div class="modal-row">
+      <div class="input-group">
+        <label for="m-iri">IRI Score (0–100)</label>
+        <input id="m-iri" type="number" min="0" max="100" placeholder="e.g. 82"/>
+      </div>
+      <div class="input-group">
+        <label for="m-founder-role">Founder Role</label>
+        <input id="m-founder-role" type="text" placeholder="e.g. CEO & Co-founder"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="btn-create" onclick="createProject()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Create Project
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <span class="toast-txt" id="toast-txt">Project created successfully!</span>
+</div>
+
+<script>
+/* ── Data ── */
+const PROJECTS = [
+  {id:1,title:"NovaMed AI",founder:"Dr. Sarah Chen",role:"CEO & Co-founder",category:"health",catLabel:"Healthcare",iri:91,stage:"growth",desc:"AI-driven diagnostics platform reducing patient wait times by 60% across 12 hospital networks."},
+  {id:2,title:"ClearPay",founder:"Jordan Wells",role:"Founder & CTO",category:"fin",catLabel:"FinTech",iri:84,stage:"scale",desc:"Embedded B2B payments infrastructure enabling real-time cross-border settlements for SMEs."},
+  {id:3,title:"LearnLoop",founder:"Priya Nair",role:"CEO",category:"edu",catLabel:"EdTech",iri:77,stage:"growth",desc:"Adaptive learning engine personalizing STEM curricula for 50,000+ K-12 students globally."},
+  {id:4,title:"SolarGrid Ops",founder:"Marcus Liu",role:"Founder",category:"green",catLabel:"GreenTech",iri:72,stage:"mvp",desc:"IoT-based solar farm management platform optimizing energy yield by up to 23%."},
+  {id:5,title:"CartSync",founder:"Emily Ross",role:"Co-founder & CPO",category:"retail",catLabel:"Retail",iri:48,stage:"idea",desc:"Omnichannel inventory intelligence for D2C brands, syncing real-time across 8 platforms."},
+  {id:6,title:"DevFlow",founder:"Kai Tanaka",role:"CTO & Co-founder",category:"tech",catLabel:"Technology",iri:38,stage:"mvp",desc:"CI/CD orchestration tool helping engineering teams cut deployment failures by 45%."},
+];
+
+let allProjects = [...PROJECTS];
+let activeFilter = 'all';
+let searchVal = '';
+
+/* ── Render ── */
+const AV_COLORS = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444','#ec4899','#06b6d4'];
+function avColor(i){return AV_COLORS[i % AV_COLORS.length]}
+
+function iriClass(score){
+  if(score>=70) return 'iri-high';
+  if(score>=50) return 'iri-mid';
+  return 'iri-low';
+}
+function stageClass(s){
+  const m={idea:'stage-idea',mvp:'stage-mvp',growth:'stage-growth',scale:'stage-scale'};
+  return m[s]||'stage-idea';
+}
+function stageLabel(s){
+  const m={idea:'Idea Stage',mvp:'MVP',growth:'Growth',scale:'Scaling'};
+  return m[s]||s;
+}
+function catClass(c){
+  const m={tech:'cat-tech',health:'cat-health',fin:'cat-fin',edu:'cat-edu',green:'cat-green',retail:'cat-retail'};
+  return m[c]||'cat-tech';
+}
+function initials(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+
+function renderCards(){
+  let list = [...allProjects];
+  if(activeFilter==='high') list=list.filter(p=>p.iri>=70);
+  else if(activeFilter==='mid') list=list.filter(p=>p.iri>=50&&p.iri<70);
+  else if(activeFilter==='low') list=list.filter(p=>p.iri<50);
+  if(searchVal) list=list.filter(p=>
+    p.title.toLowerCase().includes(searchVal)||
+    p.founder.toLowerCase().includes(searchVal)||
+    p.catLabel.toLowerCase().includes(searchVal)
+  );
+
+  const grid = document.getElementById('projects-grid');
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5" style="margin:0 auto 12px;display:block">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      No projects match your filters.
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.sort((a,b)=>b.iri-a.iri).map((p,i)=>`
+    <article class="project-card" id="card-${p.id}" tabindex="0" aria-label="${p.title} project card">
+      <div class="card-top">
+        <div class="card-header">
+          <span class="${catClass(p.category)} card-category">${p.catLabel}</span>
+          <div class="card-tr">
+            <span class="${stageClass(p.stage)} stage-tag">
+              <svg width="7" height="7" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+              ${stageLabel(p.stage)}
+            </span>
+          </div>
+        </div>
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="iri-row ${iriClass(p.iri)}">
+          <span class="iri-label">IRI Score</span>
+          <div class="iri-bar-wrap"><div class="iri-bar" style="width:${p.iri}%"></div></div>
+          <span class="iri-val">${p.iri}/100</span>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="card-meta">
+        <div class="founder-row">
+          <div class="founder-av" style="background:${avColor(i)}">${initials(p.founder)}</div>
+          <div>
+            <div class="founder-name">${p.founder}</div>
+            <div class="founder-role">${p.role}</div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-outline" onclick="event.stopPropagation();showToast('Saved to reports!')">Save</button>
+          <button class="btn-sm-primary" onclick="event.stopPropagation();openDetail(${p.id})">View Details</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* ── Filters ── */
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-'+f).classList.add('active');
+  renderCards();
+}
+
+function filterCards(){
+  searchVal=document.getElementById('search-input').value.toLowerCase().trim();
+  renderCards();
+}
+
+/* ── Nav ── */
+function setNav(id){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('nav-'+id);
+  if(el) el.classList.add('active');
+  if(id!=='projects') showToast(id.charAt(0).toUpperCase()+id.slice(1)+' — coming soon!');
+}
+
+/* ── Open Detail ── */
+function openDetail(id){
+  const p=allProjects.find(x=>x.id===id);
+  if(!p) return;
+  const params=new URLSearchParams({
+    id:p.id,title:p.title,founder:p.founder,role:p.role,
+    category:p.category,catLabel:p.catLabel,iri:p.iri,
+    stage:p.stage,desc:p.desc
+  });
+  window.location.href='project-detail.html?'+params.toString();
+}
+
+/* ── Modal ── */
+function openModal(){document.getElementById('modal-overlay').classList.add('open')}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open')}
+
+document.getElementById('modal-overlay').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+function createProject(){
+  const title=document.getElementById('m-title').value.trim();
+  const founder=document.getElementById('m-founder').value.trim();
+  const cat=document.getElementById('m-category').value;
+  const catLabel=document.getElementById('m-category').options[document.getElementById('m-category').selectedIndex].text;
+  const stage=document.getElementById('m-stage').value;
+  const desc=document.getElementById('m-desc').value.trim();
+  const iri=parseInt(document.getElementById('m-iri').value)||50;
+  const role=document.getElementById('m-founder-role').value.trim()||'Founder';
+
+  if(!title||!founder){showToast('Please fill title & founder name.');return;}
+
+  const newP={
+    id:Date.now(),title,founder,role,
+    category:cat,catLabel,iri:Math.min(100,Math.max(0,iri)),
+    stage,desc:desc||'No description provided.'
+  };
+  allProjects.unshift(newP);
+
+  // update badge
+  const badge=document.querySelector('#nav-projects .badge');
+  if(badge) badge.textContent=allProjects.length;
+
+  closeModal();
+  setFilter('all');
+  showToast(`"${title}" created successfully!`);
+
+  // reset form
+  ['m-title','m-founder','m-desc','m-iri','m-founder-role'].forEach(id=>document.getElementById(id).value='');
+}
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  document.getElementById('toast-txt').textContent=msg;
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ── Sidebar Toggle ── */
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const main = document.getElementById('main');
+  const collapsed = sb.classList.toggle('collapsed');
+  main.classList.toggle('expanded', collapsed);
+  localStorage.setItem('vl-sidebar-collapsed', collapsed ? '1' : '0');
+}
+
+// Restore state
+(function(){
+  if(localStorage.getItem('vl-sidebar-collapsed') === '1'){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('main').classList.add('expanded');
+  }
+})();
+
+/* ── Init ── */
+renderCards();
+</script>
+</body>
+</html>

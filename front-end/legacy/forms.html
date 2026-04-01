@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Create / Edit – Venture Lens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-500:#3b82f6;
+  --blue-600:#2563eb;--blue-700:#1d4ed8;
+  --green-500:#22c55e;--amber-500:#f59e0b;--red-500:#ef4444;
+  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;
+  --gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --white:#fff;--sw:260px;--r:12px;
+  --shadow:0 1px 4px rgba(15,23,42,.08),0 4px 16px rgba(15,23,42,.06);
+  --shadow-md:0 4px 24px rgba(15,23,42,.10);
+  --t:all .22s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--gray-800);display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--gray-900);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;overflow:visible;transition:width .28s cubic-bezier(.4,0,.2,1),min-width .28s cubic-bezier(.4,0,.2,1)}
+.sidebar.collapsed{width:68px;min-width:68px}
+.sidebar-inner{display:flex;flex-direction:column;height:100%;overflow-y:auto;overflow-x:visible}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:20px 16px 18px;border-bottom:1px solid rgba(255,255,255,.07);min-height:64px;position:relative}
+.sb-ico{width:36px;height:36px;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(37,99,235,.40)}
+.sb-ico svg{width:18px;height:18px}
+.sb-name{font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;transition:opacity .28s ease,width .28s ease;opacity:1}
+.sb-name span{color:rgba(255,255,255,.45);font-weight:400}
+.sidebar.collapsed .sb-name{opacity:0;width:0;pointer-events:none}
+.sb-toggle{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--blue-600);border:2px solid var(--gray-900);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0;z-index:60;box-shadow:0 2px 8px rgba(37,99,235,.45);transition:var(--t)}
+.sb-toggle:hover{background:var(--blue-500);transform:translateY(-50%) scale(1.1)}
+.sb-toggle svg{width:12px;height:12px;transition:transform .28s ease;flex-shrink:0}
+.sidebar.collapsed .sb-toggle svg{transform:rotate(180deg)}
+.sb-sec{padding:20px 16px 6px;font-size:.62rem;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:opacity .28s ease}
+.sidebar.collapsed .sb-sec{opacity:0;height:0;padding:0;pointer-events:none}
+.nav-item-wrap{position:relative}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:2px 8px;border-radius:9px;color:rgba(255,255,255,.6);font-size:.875rem;font-weight:500;cursor:pointer;transition:var(--t);text-decoration:none;border:none;background:none;width:calc(100% - 16px);text-align:left;white-space:nowrap;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-label{overflow:hidden;transition:opacity .28s ease,max-width .28s ease;max-width:160px;opacity:1}
+.sidebar.collapsed .nav-label{opacity:0;max-width:0;pointer-events:none}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,rgba(59,130,246,.38),rgba(37,99,235,.22));color:#fff;box-shadow:inset 0 0 0 1px rgba(59,130,246,.30)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:rgba(96,165,250,1);border-radius:3px}
+.nav-tooltip{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--gray-800);color:#fff;font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);transition:opacity .15s ease}
+.nav-tooltip::before{content:'';position:absolute;right:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--gray-800)}
+.sidebar.collapsed .nav-item-wrap:hover .nav-tooltip{opacity:1}
+.sidebar.collapsed .user-wrap:hover .nav-tooltip{opacity:1}
+.sb-footer{margin-top:auto;padding:10px 8px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.user-wrap{position:relative}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;cursor:pointer;transition:var(--t)}
+.user-row:hover{background:rgba(255,255,255,.07)}
+.user-av{width:34px;height:34px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#60a5fa,#818cf8);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.user-info{overflow:hidden;transition:opacity .28s ease,max-width .28s ease;max-width:160px;opacity:1}
+.sidebar.collapsed .user-info{opacity:0;max-width:0;pointer-events:none}
+.user-name{font-size:.82rem;font-weight:600;color:#fff;white-space:nowrap}
+.user-role{font-size:.72rem;color:rgba(255,255,255,.4);white-space:nowrap}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh;transition:margin-left .28s cubic-bezier(.4,0,.2,1)}
+.main.expanded{margin-left:68px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(248,250,252,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray-200);padding:0 32px;height:64px;display:flex;align-items:center;gap:12px}
+.tb-back{display:flex;align-items:center;gap:6px;font-size:.84rem;font-weight:600;color:var(--gray-500);padding:7px 12px;border-radius:8px;transition:var(--t);border:none;background:none;cursor:pointer;text-decoration:none}
+.tb-back:hover{background:var(--gray-100);color:var(--gray-800)}
+.tb-back svg{width:16px;height:16px}
+.topbar-title{font-size:1.05rem;font-weight:700;color:var(--gray-900)}
+.mode-badge{padding:4px 12px;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--blue-50);color:var(--blue-700)}
+
+/* ── FORM LAYOUT ── */
+.content{padding:32px;flex:1;max-width:900px;width:100%}
+
+/* Step tabs */
+.step-bar{display:flex;gap:0;margin-bottom:32px;background:var(--white);border-radius:var(--r);border:1px solid var(--gray-200);overflow:hidden;box-shadow:var(--shadow)}
+.step-tab{flex:1;display:flex;align-items:center;gap:10px;padding:16px 20px;cursor:pointer;transition:var(--t);border:none;background:none;font-family:'Inter',sans-serif;border-right:1px solid var(--gray-200);position:relative}
+.step-tab:last-child{border-right:none}
+.step-tab:hover:not(.active){background:var(--gray-50)}
+.step-tab.active{background:var(--blue-600)}
+.step-tab.done{background:var(--gray-50)}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0;transition:var(--t)}
+.step-tab.active .step-num{background:rgba(255,255,255,.2);color:#fff}
+.step-tab.done .step-num{background:var(--green-500);color:#fff}
+.step-tab:not(.active):not(.done) .step-num{background:var(--gray-100);color:var(--gray-500)}
+.step-info{text-align:left}
+.step-label{font-size:.78rem;font-weight:700;transition:var(--t)}
+.step-tab.active .step-label{color:#fff}
+.step-tab.done .step-label{color:var(--gray-700)}
+.step-tab:not(.active):not(.done) .step-label{color:var(--gray-500)}
+.step-sub{font-size:.68rem;margin-top:1px}
+.step-tab.active .step-sub{color:rgba(255,255,255,.7)}
+.step-tab:not(.active) .step-sub{color:var(--gray-400)}
+.check-ico svg{width:13px;height:13px}
+
+/* Form card */
+.form-card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray-100);box-shadow:var(--shadow);overflow:hidden;display:none}
+.form-card.active{display:block;animation:fade-up .3s ease}
+@keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fc-header{padding:24px 28px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:14px}
+.fc-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fc-icon svg{width:18px;height:18px}
+.ic-blue{background:var(--blue-50);color:var(--blue-600)}
+.ic-green{background:#f0fdf4;color:#16a34a}
+.ic-amber{background:#fffbeb;color:#b45309}
+.ic-red{background:#fff1f2;color:#be123c}
+.fc-title{font-size:1.1rem;font-weight:800;color:var(--gray-900)}
+.fc-sub{font-size:.78rem;color:var(--gray-500);margin-top:3px}
+.fc-body{padding:28px}
+
+/* Field groups */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.form-grid-full{grid-column:1/-1}
+.fg{display:flex;flex-direction:column;gap:7px}
+.fg label{font-size:.75rem;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px}
+.req{color:var(--red-500)}
+.fg input,.fg select,.fg textarea{padding:11px 14px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:'Inter',sans-serif;font-size:.875rem;color:var(--gray-800);background:var(--gray-50);outline:none;transition:var(--t);width:100%;resize:vertical}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue-500);background:var(--white);box-shadow:0 0 0 3px rgba(59,130,246,.1)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--gray-400)}
+.fg .hint{font-size:.72rem;color:var(--gray-400);margin-top:1px}
+.fg .error{font-size:.72rem;color:var(--red-500);margin-top:1px;display:none}
+.fg.has-error input,.fg.has-error select,.fg.has-error textarea{border-color:var(--red-500);background:#fff5f5}
+.fg.has-error .error{display:block}
+.input-prefix{display:flex;align-items:stretch}
+.input-prefix .prefix{background:var(--gray-100);border:1.5px solid var(--gray-200);border-right:none;border-radius:10px 0 0 10px;padding:0 13px;display:flex;align-items:center;font-size:.84rem;font-weight:600;color:var(--gray-500);white-space:nowrap}
+.input-prefix input{border-radius:0 10px 10px 0}
+
+/* Divider */
+.form-divider{border:none;border-top:1px solid var(--gray-100);margin:24px 0}
+
+/* Rating row */
+.rating-row{display:flex;gap:8px;flex-wrap:wrap}
+.rating-btn{padding:7px 16px;border-radius:8px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:var(--t)}
+.rating-btn:hover,.rating-btn.sel{background:var(--blue-600);color:#fff;border-color:var(--blue-600)}
+.rating-btn.low.sel{background:var(--green-500);border-color:var(--green-500)}
+.rating-btn.med.sel{background:var(--amber-500);border-color:var(--amber-500)}
+.rating-btn.high.sel{background:var(--red-500);border-color:var(--red-500)}
+
+/* Slider */
+.slider-wrap{display:flex;align-items:center;gap:14px}
+.slider-wrap input[type=range]{flex:1;accent-color:var(--blue-600);height:5px;cursor:pointer}
+.slider-val{min-width:44px;text-align:center;font-size:.95rem;font-weight:800;color:var(--blue-600);background:var(--blue-50);border-radius:8px;padding:5px 8px}
+
+/* Form footer */
+.fc-footer{padding:20px 28px;border-top:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gray-50)}
+.footer-left{display:flex;gap:10px}
+.footer-right{display:flex;gap:10px}
+.btn-cancel{padding:10px 20px;border-radius:9px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-family:'Inter',sans-serif;font-size:.875rem;font-weight:600;cursor:pointer;transition:var(--t)}
+.btn-cancel:hover{background:var(--gray-100)}
+.btn-prev{padding:10px 20px;border-radius:9px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-700);font-family:'Inter',sans-serif;font-size:.875rem;font-weight:600;cursor:pointer;transition:var(--t);display:flex;align-items:center;gap:6px}
+.btn-prev:hover{background:var(--gray-100)}
+.btn-prev svg{width:15px;height:15px}
+.btn-next{padding:10px 22px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:var(--t);box-shadow:0 4px 12px rgba(37,99,235,.3);display:flex;align-items:center;gap:6px}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(37,99,235,.4)}
+.btn-next svg{width:15px;height:15px}
+.btn-submit{padding:10px 24px;border-radius:9px;border:none;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:var(--t);box-shadow:0 4px 12px rgba(16,185,129,.3);display:flex;align-items:center;gap:6px}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(16,185,129,.4)}
+.btn-submit svg{width:15px;height:15px}
+.step-hint{font-size:.78rem;color:var(--gray-400)}
+
+/* Progress bar */
+.progress-bar{height:3px;background:var(--gray-100);border-radius:0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-600));border-radius:0;transition:width .4s ease}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;z-index:300;background:var(--gray-900);color:#fff;border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(15,23,42,.25);transform:translateX(120px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateX(0);opacity:1}
+.toast-icon{width:28px;height:28px;border-radius:8px;background:rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#4ade80}
+.toast-icon svg{width:14px;height:14px}
+.toast-txt{font-size:.84rem;font-weight:600}
+
+/* Summary card */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sum-item{background:var(--gray-50);border-radius:10px;padding:14px 16px}
+.sum-label{font-size:.68rem;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.sum-val{font-size:.9rem;font-weight:600;color:var(--gray-800)}
+
+@media(max-width:900px){.main{margin-left:0}.sidebar{display:none}.form-grid,.form-grid-3{grid-template-columns:1fr}.step-sub{display:none}}
+@media(max-width:640px){.step-tab{padding:12px}.content{padding:16px}.fc-body{padding:20px}.fc-footer{flex-direction:column;align-items:stretch}.footer-left,.footer-right{justify-content:flex-end}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-inner">
+    <div class="sb-brand">
+      <div class="sb-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" opacity=".9"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="sb-name">Venture<span>Lens</span></span>
+      <button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <div class="sb-sec">Workspace</div>
+    <div class="nav-item-wrap">
+      <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="nav-label">Projects</span></a>
+      <span class="nav-tooltip">Projects</span>
+    </div>
+    <div class="nav-item-wrap">
+      <button class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span class="nav-label">Create / Edit</span></button>
+      <span class="nav-tooltip">Create / Edit</span>
+    </div>
+    <div class="nav-item-wrap">
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="nav-label">Market Analysis</span></button>
+      <span class="nav-tooltip">Market Analysis</span>
+    </div>
+    <div class="nav-item-wrap">
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="nav-label">Financial</span></button>
+      <span class="nav-tooltip">Financial</span>
+    </div>
+    <div class="nav-item-wrap">
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="nav-label">Risk Assessment</span></button>
+      <span class="nav-tooltip">Risk Assessment</span>
+    </div>
+    <div class="nav-item-wrap">
+      <a class="nav-item" href="reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span class="nav-label">Reports</span></a>
+      <span class="nav-tooltip">Reports</span>
+    </div>
+    <div class="sb-footer">
+      <div class="nav-item-wrap">
+        <button class="nav-item" onclick="window.location.href='index.html'" style="color:rgba(248,113,113,.75)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="nav-label">Logout</span></button>
+        <span class="nav-tooltip">Logout</span>
+      </div>
+      <div class="user-wrap">
+        <div class="user-row"><div class="user-av">AK</div><div class="user-info"><div class="user-name">Alex Kim</div><div class="user-role">Admin · Analyst</div></div></div>
+        <span class="nav-tooltip">Alex Kim</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<div class="main" id="main">
+  <header class="topbar">
+    <button class="tb-back" onclick="window.location.href='dashboard.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>Back</button>
+    <span class="topbar-title" id="page-title">New Project</span>
+    <span class="mode-badge" id="mode-badge">Create Mode</span>
+  </header>
+
+  <div class="content">
+
+    <!-- Step Progress Bar -->
+    <div style="margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:.8rem;font-weight:600;color:var(--gray-500)">Step <span id="step-num">1</span> of 4</span>
+        <span style="font-size:.8rem;font-weight:600;color:var(--blue-600)" id="pct-lbl">25% complete</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:25%"></div></div>
+    </div>
+
+    <!-- Step Tabs -->
+    <div class="step-bar">
+      <button class="step-tab active" id="tab-1" onclick="goStep(1)">
+        <div class="step-num" id="sn-1">1</div>
+        <div class="step-info"><div class="step-label">Project Info</div><div class="step-sub">Name, category, stage</div></div>
+      </button>
+      <button class="step-tab" id="tab-2" onclick="goStep(2)">
+        <div class="step-num" id="sn-2">2</div>
+        <div class="step-info"><div class="step-label">Market Data</div><div class="step-sub">TAM, SAM, competitors</div></div>
+      </button>
+      <button class="step-tab" id="tab-3" onclick="goStep(3)">
+        <div class="step-num" id="sn-3">3</div>
+        <div class="step-info"><div class="step-label">Financials</div><div class="step-sub">Revenue, funding, burn</div></div>
+      </button>
+      <button class="step-tab" id="tab-4" onclick="goStep(4)">
+        <div class="step-num" id="sn-4">4</div>
+        <div class="step-info"><div class="step-label">Risk & IRI</div><div class="step-sub">Risk factors, IRI score</div></div>
+      </button>
+    </div>
+
+    <!-- ── STEP 1: Project Info ── -->
+    <div class="form-card active" id="form-1">
+      <div class="fc-header">
+        <div class="fc-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div><div class="fc-title">Project Information</div><div class="fc-sub">Basic details about the startup or venture project.</div></div>
+      </div>
+      <div class="fc-body">
+        <div class="form-grid">
+          <div class="fg" id="fg-title">
+            <label>Project Title <span class="req">*</span></label>
+            <input id="f-title" type="text" placeholder="e.g. NovaMed AI" maxlength="80"/>
+            <span class="error" id="err-title">Project title is required.</span>
+          </div>
+          <div class="fg" id="fg-founder">
+            <label>Founder Name <span class="req">*</span></label>
+            <input id="f-founder" type="text" placeholder="e.g. Dr. Sarah Chen"/>
+            <span class="error" id="err-founder">Founder name is required.</span>
+          </div>
+          <div class="fg">
+            <label>Founder Role</label>
+            <select id="f-role">
+              <option value="CEO">CEO</option>
+              <option value="CEO & Co-founder">CEO &amp; Co-founder</option>
+              <option value="CTO & Co-founder">CTO &amp; Co-founder</option>
+              <option value="Founder">Founder</option>
+              <option value="Co-founder & CPO">Co-founder &amp; CPO</option>
+              <option value="Managing Director">Managing Director</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Email Address</label>
+            <input id="f-email" type="email" placeholder="founder@company.com"/>
+          </div>
+          <div class="fg">
+            <label>Category <span class="req">*</span></label>
+            <select id="f-cat">
+              <option value="tech">Technology</option>
+              <option value="health">Healthcare</option>
+              <option value="fin">FinTech</option>
+              <option value="edu">EdTech</option>
+              <option value="green">GreenTech</option>
+              <option value="retail">Retail</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Development Stage <span class="req">*</span></label>
+            <select id="f-stage">
+              <option value="idea">Idea Stage</option>
+              <option value="mvp">MVP</option>
+              <option value="growth">Growth</option>
+              <option value="scale">Scaling</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Team Size</label>
+            <select id="f-team">
+              <option>1–5</option><option>6–15</option><option>16–50</option><option>51–200</option><option>200+</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Country / Region</label>
+            <input id="f-country" type="text" placeholder="e.g. United States"/>
+          </div>
+          <div class="fg form-grid-full">
+            <label>Project Description <span class="req">*</span></label>
+            <textarea id="f-desc" rows="4" placeholder="Brief overview of the project, its mission, and what problem it solves…"></textarea>
+            <span class="hint" id="desc-hint">0 / 300 characters</span>
+            <span class="error" id="err-desc">Description is required.</span>
+          </div>
+          <div class="fg">
+            <label>Website URL</label>
+            <input id="f-url" type="url" placeholder="https://yourproject.com"/>
+          </div>
+          <div class="fg">
+            <label>LinkedIn</label>
+            <input id="f-linkedin" type="url" placeholder="https://linkedin.com/in/founder"/>
+          </div>
+        </div>
+      </div>
+      <div class="fc-footer">
+        <div class="footer-left"><span class="step-hint">Fields marked <span style="color:var(--red-500)">*</span> are required</span></div>
+        <div class="footer-right">
+          <button class="btn-cancel" onclick="window.location.href='dashboard.html'">Cancel</button>
+          <button class="btn-next" onclick="nextStep(1)">Next: Market Data <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: Market Analysis ── -->
+    <div class="form-card" id="form-2">
+      <div class="fc-header">
+        <div class="fc-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div><div class="fc-title">Market Analysis</div><div class="fc-sub">Define market size, competitors, and growth opportunity.</div></div>
+      </div>
+      <div class="fc-body">
+        <div class="form-grid-3">
+          <div class="fg">
+            <label>TAM (Total Addressable Market) <span class="req">*</span></label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-tam" type="text" placeholder="e.g. 48.2B"/></div>
+            <span class="hint">Total global market value</span>
+          </div>
+          <div class="fg">
+            <label>SAM (Serviceable Market)</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-sam" type="text" placeholder="e.g. 6.4B"/></div>
+            <span class="hint">Portion you can realistically target</span>
+          </div>
+          <div class="fg">
+            <label>SOM (Target Market)</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-som" type="text" placeholder="e.g. 820M"/></div>
+            <span class="hint">Short-term reachable market</span>
+          </div>
+        </div>
+        <hr class="form-divider"/>
+        <div class="form-grid">
+          <div class="fg">
+            <label>Market Growth Rate (YoY %)</label>
+            <input id="f-growth" type="number" min="0" max="200" placeholder="e.g. 18"/>
+          </div>
+          <div class="fg">
+            <label>Market Maturity</label>
+            <select id="f-maturity">
+              <option>Emerging</option><option>Growing</option><option>Mature</option><option>Declining</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Key Competitor #1</label>
+            <input id="f-comp1" type="text" placeholder="e.g. Tempus AI"/>
+          </div>
+          <div class="fg">
+            <label>Competitor #1 Market Share (%)</label>
+            <input id="f-comp1-share" type="number" min="0" max="100" placeholder="e.g. 24"/>
+          </div>
+          <div class="fg">
+            <label>Key Competitor #2</label>
+            <input id="f-comp2" type="text" placeholder="e.g. PathAI"/>
+          </div>
+          <div class="fg">
+            <label>Competitor #2 Market Share (%)</label>
+            <input id="f-comp2-share" type="number" min="0" max="100" placeholder="e.g. 18"/>
+          </div>
+        </div>
+        <hr class="form-divider"/>
+        <div class="form-grid">
+          <div class="fg form-grid-full">
+            <label>Unique Value Proposition</label>
+            <textarea id="f-uvp" rows="3" placeholder="What makes your product unique vs. competitors?"></textarea>
+          </div>
+          <div class="fg form-grid-full">
+            <label>Key Market Trends</label>
+            <textarea id="f-trends" rows="2" placeholder="e.g. AI adoption in hospitals, value-based care shift…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="fc-footer">
+        <div class="footer-left"><span class="step-hint">Step 2 of 4 — Market Data</span></div>
+        <div class="footer-right">
+          <button class="btn-prev" onclick="prevStep(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Previous</button>
+          <button class="btn-next" onclick="nextStep(2)">Next: Financials <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Financial Analysis ── -->
+    <div class="form-card" id="form-3">
+      <div class="fc-header">
+        <div class="fc-icon ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div><div class="fc-title">Financial Analysis</div><div class="fc-sub">Revenue, burn rate, funding rounds and financial runway.</div></div>
+      </div>
+      <div class="fc-body">
+        <div class="form-grid">
+          <div class="fg">
+            <label>Annual Revenue (ARR)</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-arr" type="text" placeholder="e.g. 3.2M"/></div>
+          </div>
+          <div class="fg">
+            <label>Monthly Burn Rate</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-burn" type="text" placeholder="e.g. 280,000"/></div>
+          </div>
+          <div class="fg">
+            <label>Gross Margin (%)</label>
+            <input id="f-margin" type="number" min="0" max="100" placeholder="e.g. 68"/>
+          </div>
+          <div class="fg">
+            <label>Runway (months)</label>
+            <input id="f-runway" type="number" min="0" placeholder="e.g. 14"/>
+          </div>
+          <div class="fg">
+            <label>Total Funding Raised</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-funding" type="text" placeholder="e.g. 42M"/></div>
+          </div>
+          <div class="fg">
+            <label>Current Funding Round</label>
+            <select id="f-round">
+              <option>Pre-Seed</option><option>Seed</option><option>Series A</option>
+              <option>Series B</option><option>Series C</option><option>Series D+</option>
+              <option>Bootstrapped</option><option>Grant / Non-dilutive</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Target Raise (this round)</label>
+            <div class="input-prefix"><div class="prefix">$</div><input id="f-target" type="text" placeholder="e.g. 120M"/></div>
+          </div>
+          <div class="fg">
+            <label>Break-even Timeline</label>
+            <input id="f-breakeven" type="text" placeholder="e.g. Q3 2026"/>
+          </div>
+        </div>
+        <hr class="form-divider"/>
+        <div class="form-grid">
+          <div class="fg">
+            <label>Revenue Model</label>
+            <select id="f-rev-model">
+              <option>SaaS Subscription</option><option>Transactional / Usage</option>
+              <option>Marketplace</option><option>Freemium</option>
+              <option>Enterprise License</option><option>Ad-based</option><option>Other</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Key Investors</label>
+            <input id="f-investors" type="text" placeholder="e.g. Andreessen Horowitz, Sequoia…"/>
+          </div>
+          <div class="fg form-grid-full">
+            <label>Financial Notes</label>
+            <textarea id="f-fin-notes" rows="2" placeholder="Key financial observations, risks, or milestones…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="fc-footer">
+        <div class="footer-left"><span class="step-hint">Step 3 of 4 — Financial Analysis</span></div>
+        <div class="footer-right">
+          <button class="btn-prev" onclick="prevStep(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Previous</button>
+          <button class="btn-next" onclick="nextStep(3)">Next: Risk &amp; IRI <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: Risk & IRI ── -->
+    <div class="form-card" id="form-4">
+      <div class="fc-header">
+        <div class="fc-icon ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div><div class="fc-title">Risk Assessment &amp; IRI Score</div><div class="fc-sub">Rate key risks and set the Investment Readiness Index score.</div></div>
+      </div>
+      <div class="fc-body">
+        <!-- IRI Slider -->
+        <div class="fg" style="margin-bottom:24px">
+          <label>Overall IRI Score (0 – 100)</label>
+          <div class="slider-wrap">
+            <input type="range" id="f-iri" min="0" max="100" value="50" oninput="updateIRI(this.value)"/>
+            <div class="slider-val" id="iri-val">50</div>
+          </div>
+          <span class="hint" id="iri-hint">Fair — needs further validation</span>
+        </div>
+        <hr class="form-divider"/>
+        <!-- IRI Dimension Sliders -->
+        <div style="margin-bottom:24px">
+          <div style="font-size:.82rem;font-weight:700;color:var(--gray-700);margin-bottom:14px">IRI Score Dimensions</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="fg"><label>Market Opportunity (0–100)</label><div class="slider-wrap"><input type="range" id="d-market" min="0" max="100" value="50" oninput="document.getElementById('v-market').textContent=this.value"/><div class="slider-val" id="v-market">50</div></div></div>
+            <div class="fg"><label>Team Strength (0–100)</label><div class="slider-wrap"><input type="range" id="d-team" min="0" max="100" value="50" oninput="document.getElementById('v-team').textContent=this.value"/><div class="slider-val" id="v-team">50</div></div></div>
+            <div class="fg"><label>Product Viability (0–100)</label><div class="slider-wrap"><input type="range" id="d-product" min="0" max="100" value="50" oninput="document.getElementById('v-product').textContent=this.value"/><div class="slider-val" id="v-product">50</div></div></div>
+            <div class="fg"><label>Financial Health (0–100)</label><div class="slider-wrap"><input type="range" id="d-fin" min="0" max="100" value="50" oninput="document.getElementById('v-fin').textContent=this.value"/><div class="slider-val" id="v-fin">50</div></div></div>
+          </div>
+        </div>
+        <hr class="form-divider"/>
+        <!-- Risk Ratings -->
+        <div style="font-size:.82rem;font-weight:700;color:var(--gray-700);margin-bottom:14px">Risk Severity Ratings</div>
+        <div class="form-grid">
+          <div class="fg">
+            <label>Regulatory Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low" onclick="selectRating(this,'r-reg')">Low</button>
+              <button class="rating-btn med sel" onclick="selectRating(this,'r-reg')">Medium</button>
+              <button class="rating-btn high" onclick="selectRating(this,'r-reg')">High</button>
+            </div>
+            <input type="hidden" id="r-reg" value="Medium"/>
+          </div>
+          <div class="fg">
+            <label>Competitive Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low" onclick="selectRating(this,'r-comp')">Low</button>
+              <button class="rating-btn med" onclick="selectRating(this,'r-comp')">Medium</button>
+              <button class="rating-btn high sel" onclick="selectRating(this,'r-comp')">High</button>
+            </div>
+            <input type="hidden" id="r-comp" value="High"/>
+          </div>
+          <div class="fg">
+            <label>Financial Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low" onclick="selectRating(this,'r-fin')">Low</button>
+              <button class="rating-btn med sel" onclick="selectRating(this,'r-fin')">Medium</button>
+              <button class="rating-btn high" onclick="selectRating(this,'r-fin')">High</button>
+            </div>
+            <input type="hidden" id="r-fin" value="Medium"/>
+          </div>
+          <div class="fg">
+            <label>Talent / HR Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low sel" onclick="selectRating(this,'r-hr')">Low</button>
+              <button class="rating-btn med" onclick="selectRating(this,'r-hr')">Medium</button>
+              <button class="rating-btn high" onclick="selectRating(this,'r-hr')">High</button>
+            </div>
+            <input type="hidden" id="r-hr" value="Low"/>
+          </div>
+          <div class="fg">
+            <label>Technical Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low" onclick="selectRating(this,'r-tech')">Low</button>
+              <button class="rating-btn med sel" onclick="selectRating(this,'r-tech')">Medium</button>
+              <button class="rating-btn high" onclick="selectRating(this,'r-tech')">High</button>
+            </div>
+            <input type="hidden" id="r-tech" value="Medium"/>
+          </div>
+          <div class="fg">
+            <label>Market Risk</label>
+            <div class="rating-row">
+              <button class="rating-btn low sel" onclick="selectRating(this,'r-mkt')">Low</button>
+              <button class="rating-btn med" onclick="selectRating(this,'r-mkt')">Medium</button>
+              <button class="rating-btn high" onclick="selectRating(this,'r-mkt')">High</button>
+            </div>
+            <input type="hidden" id="r-mkt" value="Low"/>
+          </div>
+          <div class="fg form-grid-full">
+            <label>Risk Mitigation Notes</label>
+            <textarea id="f-risk-notes" rows="3" placeholder="Describe plans to mitigate key risks identified above…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="fc-footer">
+        <div class="footer-left"><span class="step-hint">Final step — review then submit</span></div>
+        <div class="footer-right">
+          <button class="btn-prev" onclick="prevStep(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Previous</button>
+          <button class="btn-cancel" onclick="window.location.href='dashboard.html'">Cancel</button>
+          <button class="btn-submit" onclick="submitForm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Save Project</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <span class="toast-txt" id="toast-txt"></span>
+</div>
+
+<script>
+let currentStep=1;
+const TOTAL=4;
+
+/* ── Step navigation ── */
+function goStep(n){
+  if(n>currentStep) {if(!validateStep(currentStep)) return;}
+  setStep(n);
+}
+function nextStep(n){if(!validateStep(n)) return; setStep(n+1);}
+function prevStep(n){setStep(n-1);}
+
+function setStep(n){
+  // Hide all
+  for(let i=1;i<=TOTAL;i++){
+    document.getElementById('form-'+i).classList.remove('active');
+    const tab=document.getElementById('tab-'+i);
+    const sn=document.getElementById('sn-'+i);
+    tab.classList.remove('active','done');
+    if(i<n){tab.classList.add('done');sn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';}
+    else{sn.textContent=i;}
+  }
+  document.getElementById('form-'+n).classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+  currentStep=n;
+  const pct=Math.round((n/TOTAL)*100);
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('pct-lbl').textContent=pct+'% complete';
+  document.getElementById('step-num').textContent=n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── Validation ── */
+function validateStep(n){
+  let ok=true;
+  if(n===1){
+    ok=require('f-title','fg-title','err-title')&ok;
+    ok=require('f-founder','fg-founder','err-founder')&ok;
+    ok=requireTA('f-desc','fg-desc','err-desc')&ok;
+  }
+  if(n===2){
+    ok=require('f-tam','fg-tam','err-tam')&ok;
+  }
+  if(!ok) showToast('Please fill in all required fields.');
+  return ok;
+}
+function require(id,fgId,errId){
+  const el=document.getElementById(id);
+  const fg=document.getElementById(fgId);
+  const er=document.getElementById(errId);
+  if(!el||!el.value.trim()){if(fg)fg.classList.add('has-error');el.focus();return false;}
+  if(fg)fg.classList.remove('has-error');return true;
+}
+function requireTA(id,fgId,errId){return require(id,fgId,errId);}
+
+// Live remove error on input
+document.querySelectorAll('input,select,textarea').forEach(el=>{
+  el.addEventListener('input',()=>{
+    const fg=el.closest('.fg');
+    if(fg) fg.classList.remove('has-error');
+  });
+});
+
+/* ── Description counter ── */
+document.getElementById('f-desc').addEventListener('input',function(){
+  document.getElementById('desc-hint').textContent=`${this.value.length} / 300 characters`;
+});
+
+/* ── TAM field helper ID fix ── */
+// The TAM fg and err elements need IDs
+document.addEventListener('DOMContentLoaded',()=>{
+  const tamFg=document.getElementById('f-tam').closest('.fg');
+  if(tamFg){tamFg.id='fg-tam'; const e=tamFg.querySelector('.error'); if(e)e.id='err-tam';}
+});
+
+/* ── IRI Slider ── */
+function updateIRI(v){
+  document.getElementById('iri-val').textContent=v;
+  const hints=['Very Weak — early validation needed','Weak — needs significant work','Fair — needs further validation','Good — investable with conditions','Strong — highly investable'];
+  const i=Math.min(4,Math.floor(v/20));
+  document.getElementById('iri-hint').textContent=hints[i];
+  const colors=['#ef4444','#f97316','#f59e0b','#3b82f6','#22c55e'];
+  document.getElementById('iri-val').style.color=colors[i];
+  document.getElementById('iri-val').style.background=colors[i]+'15';
+}
+
+/* ── Rating buttons ── */
+function selectRating(btn,hiddenId){
+  const parent=btn.closest('.rating-row');
+  parent.querySelectorAll('.rating-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById(hiddenId).value=btn.textContent.trim();
+}
+
+/* ── Submit ── */
+function submitForm(){
+  const title=document.getElementById('f-title').value.trim()||'Unnamed Project';
+  const iri=document.getElementById('f-iri').value;
+  const cat=document.getElementById('f-cat').value;
+  const stage=document.getElementById('f-stage').value;
+  const founder=document.getElementById('f-founder').value.trim();
+  const role=document.getElementById('f-role').value;
+  const desc=document.getElementById('f-desc').value.trim();
+  const params=new URLSearchParams({title,founder,role,category:cat,catLabel:document.getElementById('f-cat').options[document.getElementById('f-cat').selectedIndex].text,iri,stage,desc});
+  showToast('Project saved! Redirecting…');
+  setTimeout(()=>window.location.href='project-detail.html?'+params.toString(),1600);
+}
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  document.getElementById('toast-txt').textContent=msg;
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ── Check URL for edit mode ── */
+(function(){
+  const p=new URLSearchParams(window.location.search);
+  if(p.get('mode')==='edit'&&p.get('title')){
+    document.getElementById('page-title').textContent='Edit Project';
+    document.getElementById('mode-badge').textContent='Edit Mode';
+    document.getElementById('mode-badge').style.background='#fffbeb';
+    document.getElementById('mode-badge').style.color='#b45309';
+    document.getElementById('f-title').value=p.get('title')||'';
+    document.getElementById('f-founder').value=p.get('founder')||'';
+    document.getElementById('f-desc').value=p.get('desc')||'';
+    document.getElementById('f-cat').value=p.get('category')||'tech';
+    document.getElementById('f-stage').value=p.get('stage')||'idea';
+    document.getElementById('f-iri').value=p.get('iri')||'50';
+    updateIRI(p.get('iri')||'50');
+    document.getElementById('desc-hint').textContent=(p.get('desc')||'').length+' / 300 characters';
+  }
+})();
+/* ── Sidebar Toggle ── */
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const main=document.getElementById('main');
+  const collapsed=sb.classList.toggle('collapsed');
+  main.classList.toggle('expanded',collapsed);
+  localStorage.setItem('vl-sidebar-collapsed',collapsed?'1':'0');
+}
+(function(){
+  if(localStorage.getItem('vl-sidebar-collapsed')==='1'){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('main').classList.add('expanded');
+  }
+})();
+</script>
+</body>
+</html>

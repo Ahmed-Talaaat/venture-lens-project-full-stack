@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Reports – Venture Lens</title>
+<meta name="description" content="Download project analysis reports as PDF. View IRI scores, classifications, and project details for all Venture Lens projects."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blue-50:#eff6ff;--blue-100:#dbeafe;--blue-200:#bfdbfe;
+  --blue-500:#3b82f6;--blue-600:#2563eb;--blue-700:#1d4ed8;
+  --cyan-400:#22d3ee;--violet-500:#8b5cf6;--green-500:#22c55e;
+  --amber-500:#f59e0b;--red-500:#ef4444;--rose-500:#f43f5e;
+  --gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;
+  --gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;
+  --white:#fff;
+  --sidebar-w:260px;
+  --sidebar-collapsed-w:68px;
+  --radius:12px;--radius-lg:18px;
+  --shadow:0 1px 4px rgba(15,23,42,.08),0 4px 16px rgba(15,23,42,.06);
+  --shadow-md:0 4px 24px rgba(15,23,42,.10);
+  --trans:all .28s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--gray-800);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--gray-900);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;overflow:visible;transition:width var(--trans),min-width var(--trans)}
+.sidebar.collapsed{width:var(--sidebar-collapsed-w);min-width:var(--sidebar-collapsed-w)}
+.sidebar-inner{display:flex;flex-direction:column;height:100%;overflow-y:auto;overflow-x:visible}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 16px 18px;border-bottom:1px solid rgba(255,255,255,.07);min-height:64px;position:relative}
+.brand-ico{width:36px;height:36px;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(37,99,235,.40)}
+.brand-ico svg{width:18px;height:18px}
+.brand-txt{font-size:1.1rem;font-weight:800;color:#fff;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;transition:opacity var(--trans),width var(--trans);opacity:1}
+.brand-txt span{color:rgba(255,255,255,.45);font-weight:400}
+.sidebar.collapsed .brand-txt{opacity:0;width:0;pointer-events:none}
+.sidebar-toggle{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:var(--blue-600);border:2px solid var(--gray-900);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--trans);color:#fff;flex-shrink:0;z-index:60;box-shadow:0 2px 8px rgba(37,99,235,.45)}
+.sidebar-toggle:hover{background:var(--blue-500);transform:translateY(-50%) scale(1.1)}
+.sidebar-toggle svg{width:12px;height:12px;transition:transform var(--trans);flex-shrink:0}
+.sidebar.collapsed .sidebar-toggle svg{transform:rotate(180deg)}
+.sidebar-section{padding:20px 16px 6px;font-size:.62rem;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;transition:opacity var(--trans)}
+.sidebar.collapsed .sidebar-section{opacity:0;height:0;padding:0;pointer-events:none}
+.nav-item-wrap{position:relative}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:2px 8px;border-radius:9px;color:rgba(255,255,255,.60);font-size:.875rem;font-weight:500;cursor:pointer;transition:var(--trans);text-decoration:none;border:none;background:none;width:calc(100% - 16px);text-align:left;white-space:nowrap;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0}
+.nav-label{overflow:hidden;transition:opacity var(--trans),max-width var(--trans);max-width:160px;opacity:1}
+.sidebar.collapsed .nav-label{opacity:0;max-width:0;pointer-events:none}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-item.active{background:linear-gradient(135deg,rgba(59,130,246,.38),rgba(37,99,235,.22));color:#fff;box-shadow:inset 0 0 0 1px rgba(59,130,246,.30)}
+.nav-item.active svg{filter:drop-shadow(0 0 4px rgba(96,165,250,.6))}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--blue-400);border-radius:3px;opacity:1}
+.nav-item .badge{margin-left:auto;background:var(--blue-600);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:99px;transition:opacity var(--trans)}
+.sidebar.collapsed .nav-item .badge{opacity:0;pointer-events:none}
+.nav-tooltip{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);background:var(--gray-800);color:#fff;font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);transition:opacity .15s ease}
+.nav-tooltip::before{content:'';position:absolute;right:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-right-color:var(--gray-800)}
+.sidebar.collapsed .nav-item-wrap:hover .nav-tooltip{opacity:1}
+.sidebar.collapsed .user-wrap:hover .nav-tooltip{opacity:1}
+.sidebar-footer{margin-top:auto;padding:10px 8px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.user-wrap{position:relative}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;cursor:pointer;transition:var(--trans)}
+.user-row:hover{background:rgba(255,255,255,.07)}
+.user-av{width:34px;height:34px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#60a5fa,#818cf8);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.user-info{overflow:hidden;transition:opacity var(--trans),max-width var(--trans);max-width:160px;opacity:1}
+.sidebar.collapsed .user-info{opacity:0;max-width:0;pointer-events:none}
+.user-name{font-size:.82rem;font-weight:600;color:#fff;white-space:nowrap}
+.user-role{font-size:.72rem;color:rgba(255,255,255,.40);white-space:nowrap}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--trans)}
+.main.expanded{margin-left:var(--sidebar-collapsed-w)}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(248,250,252,.90);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray-200);padding:0 32px;height:64px;display:flex;align-items:center;gap:16px}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--gray-900)}
+.topbar-sub{font-size:.8rem;color:var(--gray-500);margin-left:4px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.search-wrap{display:flex;align-items:center;gap:8px;background:var(--white);border:1.5px solid var(--gray-200);border-radius:10px;padding:8px 14px;width:220px;transition:var(--trans)}
+.search-wrap:focus-within{border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(59,130,246,.10)}
+.search-wrap svg{width:16px;height:16px;color:var(--gray-400);flex-shrink:0}
+.search-wrap input{border:none;outline:none;background:transparent;font-family:'Inter',sans-serif;font-size:.84rem;color:var(--gray-700);width:100%}
+.search-wrap input::placeholder{color:var(--gray-400)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--gray-200);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--trans);color:var(--gray-600);position:relative}
+.icon-btn:hover{border-color:var(--blue-300);color:var(--blue-600);background:var(--blue-50)}
+.icon-btn svg{width:18px;height:18px}
+.btn-primary{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:var(--trans);box-shadow:0 4px 14px rgba(37,99,235,.30);white-space:nowrap}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.40)}
+.btn-primary svg{width:16px;height:16px}
+
+/* Content */
+.content{padding:28px 32px 48px;flex:1}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:20px 22px;box-shadow:var(--shadow);border:1px solid var(--gray-100);display:flex;align-items:flex-start;gap:14px;transition:var(--trans)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon{width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:20px;height:20px}
+.si-blue{background:var(--blue-50);color:var(--blue-600)}
+.si-green{background:#f0fdf4;color:#16a34a}
+.si-violet{background:#f5f3ff;color:var(--violet-500)}
+.si-amber{background:#fffbeb;color:#d97706}
+.stat-val{font-size:1.55rem;font-weight:800;color:var(--gray-900);line-height:1}
+.stat-lbl{font-size:.78rem;color:var(--gray-500);margin-top:4px}
+.stat-change{font-size:.72rem;font-weight:600;margin-top:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px}
+.up{background:#f0fdf4;color:#16a34a}
+.neutral{background:var(--blue-50);color:var(--blue-700)}
+
+/* Section header */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.section-title{font-size:1rem;font-weight:700;color:var(--gray-900)}
+.section-sub{font-size:.8rem;color:var(--gray-500);margin-top:2px}
+.filter-row{display:flex;gap:8px}
+.filter-btn{padding:7px 14px;border-radius:8px;border:1.5px solid var(--gray-200);background:var(--white);color:var(--gray-600);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:var(--trans)}
+.filter-btn.active,.filter-btn:hover{background:var(--blue-600);color:#fff;border-color:var(--blue-600)}
+
+/* Table container */
+.table-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-100);box-shadow:var(--shadow);overflow:hidden}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--gray-100)}
+.table-label{font-size:.9rem;font-weight:700;color:var(--gray-900)}
+.table-meta{font-size:.78rem;color:var(--gray-500);margin-top:2px}
+.toolbar-actions{display:flex;gap:8px}
+.btn-outline{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;border:1.5px solid var(--gray-200);background:transparent;color:var(--gray-600);font-family:'Inter',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:var(--trans)}
+.btn-outline:hover{border-color:var(--blue-400);color:var(--blue-600);background:var(--blue-50)}
+.btn-outline svg{width:15px;height:15px}
+
+table{width:100%;border-collapse:collapse}
+thead th{padding:12px 20px;text-align:left;font-size:.7rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.07em;background:var(--gray-50);border-bottom:1px solid var(--gray-100)}
+thead th:last-child{text-align:right}
+tbody tr{transition:var(--trans);border-bottom:1px solid var(--gray-100)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(59,130,246,.025)}
+tbody td{padding:16px 20px;font-size:.875rem;color:var(--gray-700);vertical-align:middle}
+tbody td:last-child{text-align:right}
+
+/* Project name cell */
+.proj-cell{display:flex;align-items:center;gap:12px}
+.proj-av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#fff;flex-shrink:0}
+.proj-name{font-size:.9rem;font-weight:700;color:var(--gray-900);line-height:1.2}
+.proj-founder{font-size:.75rem;color:var(--gray-500);margin-top:2px}
+
+/* Category badge */
+.cat-badge{display:inline-flex;align-items:center;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:99px;letter-spacing:.04em;text-transform:uppercase}
+.cat-tech{background:var(--blue-50);color:var(--blue-700)}
+.cat-health{background:#f0fdf4;color:#15803d}
+.cat-fin{background:#fffbeb;color:#b45309}
+.cat-edu{background:#fdf4ff;color:#9333ea}
+.cat-green{background:#ecfdf5;color:#065f46}
+.cat-retail{background:#fff1f2;color:#be123c}
+
+/* IRI score display */
+.iri-cell{display:flex;align-items:center;gap:10px}
+.iri-pill{font-size:.82rem;font-weight:800;padding:4px 10px;border-radius:8px;min-width:52px;text-align:center}
+.iri-high-pill{background:#f0fdf4;color:#15803d}
+.iri-mid-pill{background:#fffbeb;color:#b45309}
+.iri-low-pill{background:#fff1f2;color:#dc2626}
+.iri-mini-bar{width:64px;height:5px;border-radius:99px;background:var(--gray-100);overflow:hidden}
+.iri-mini-fill{height:100%;border-radius:99px}
+.fill-high{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.fill-mid{background:linear-gradient(90deg,#f59e0b,#d97706)}
+.fill-low{background:linear-gradient(90deg,#ef4444,#dc2626)}
+
+/* Classification badge */
+.class-badge{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;padding:5px 11px;border-radius:8px}
+.class-high-potential{background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#15803d;border:1px solid #bbf7d0}
+.class-promising{background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;border:1px solid #bfdbfe}
+.class-needs-review{background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#b45309;border:1px solid #fde68a}
+.class-high-risk{background:linear-gradient(135deg,#fff1f2,#ffe4e6);color:#be123c;border:1px solid #fecdd3}
+.class-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* Stage */
+.stage-tag{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:99px}
+.stage-idea{background:#f5f3ff;color:var(--violet-500)}
+.stage-mvp{background:var(--blue-50);color:var(--blue-700)}
+.stage-growth{background:#f0fdf4;color:#15803d}
+.stage-scale{background:#fffbeb;color:#b45309}
+
+/* Download button */
+.btn-download{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:var(--trans);box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.btn-download:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.40)}
+.btn-download:active{transform:translateY(0)}
+.btn-download svg{width:14px;height:14px}
+.btn-download.downloading{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 2px 8px rgba(22,163,74,.30)}
+.btn-download.done{background:linear-gradient(135deg,#6d28d9,#7c3aed);box-shadow:0 2px 8px rgba(109,40,217,.30)}
+
+/* Download all button */
+.btn-dl-all{display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--blue-500),var(--blue-700));color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:var(--trans);box-shadow:0 4px 14px rgba(37,99,235,.30)}
+.btn-dl-all:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.45)}
+.btn-dl-all svg{width:16px;height:16px}
+
+/* Progress bar row */
+.dl-progress-wrap{padding:0 20px 20px;display:none}
+.dl-progress-wrap.show{display:block}
+.dl-progress-bar-bg{height:6px;background:var(--gray-100);border-radius:99px;overflow:hidden}
+.dl-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-700));border-radius:99px;width:0%;transition:width .4s ease}
+.dl-progress-label{font-size:.75rem;color:var(--gray-500);margin-top:6px;font-weight:500}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;z-index:300;background:var(--gray-900);color:#fff;border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(15,23,42,.25);transform:translateX(120px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateX(0);opacity:1}
+.toast-icon{width:28px;height:28px;border-radius:8px;background:rgba(34,197,94,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#4ade80}
+.toast-icon svg{width:14px;height:14px}
+.toast-txt{font-size:.84rem;font-weight:600}
+
+/* Recent downloads */
+.recent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:24px}
+.recent-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-100);box-shadow:var(--shadow);padding:18px 20px;transition:var(--trans);display:flex;flex-direction:column;gap:12px}
+.recent-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.recent-card-top{display:flex;align-items:center;justify-content:space-between}
+.recent-card-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue-50),var(--blue-100));display:flex;align-items:center;justify-content:center;color:var(--blue-600)}
+.recent-card-icon svg{width:18px;height:18px}
+.recent-ts{font-size:.7rem;color:var(--gray-400);font-weight:500}
+.recent-name{font-size:.88rem;font-weight:700;color:var(--gray-900)}
+.recent-meta{font-size:.75rem;color:var(--gray-500)}
+.recent-size{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--gray-100);color:var(--gray-600)}
+
+/* Empty */
+.empty-row td{text-align:center;padding:60px 20px;color:var(--gray-400);font-size:.9rem}
+
+/* Responsive */
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .main{margin-left:0}
+  .content{padding:20px 16px 48px}
+  .topbar{padding:0 16px}
+  .search-wrap{display:none}
+  table thead th:nth-child(3),table tbody td:nth-child(3){display:none}
+}
+@media(max-width:600px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  table thead th:nth-child(5),table tbody td:nth-child(5){display:none}
+}
+
+/* Spinner */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite;display:inline-block}
+
+/* Shimmer row */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+tr.shimmer td{background:linear-gradient(90deg,var(--gray-100) 25%,var(--gray-50) 50%,var(--gray-100) 75%);background-size:200%;animation:shimmer 1.4s infinite;border-radius:6px;height:20px;color:transparent!important}
+tr.shimmer td *{visibility:hidden}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar-inner">
+    <div class="sidebar-brand">
+      <div class="brand-ico">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" opacity=".9"/>
+          <path d="M2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="brand-txt">Venture<span>Lens</span></span>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-section">Workspace</div>
+
+    <div class="nav-item-wrap">
+      <a class="nav-item" href="dashboard.html" id="nav-projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+        </svg>
+        <span class="nav-label">Projects</span>
+        <span class="badge">6</span>
+      </a>
+      <span class="nav-tooltip">Projects</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" onclick="showToast('Market Analysis — coming soon!')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span class="nav-label">Market Analysis</span>
+      </button>
+      <span class="nav-tooltip">Market Analysis</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" onclick="showToast('Financial Analysis — coming soon!')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        <span class="nav-label">Financial Analysis</span>
+      </button>
+      <span class="nav-tooltip">Financial</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item" onclick="showToast('Risk Assessment — coming soon!')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span class="nav-label">Risk Assessment</span>
+      </button>
+      <span class="nav-tooltip">Risk Assessment</span>
+    </div>
+
+    <div class="nav-item-wrap">
+      <button class="nav-item active" id="nav-reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span class="nav-label">Reports</span>
+      </button>
+      <span class="nav-tooltip">Reports</span>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item-wrap">
+        <button class="nav-item" onclick="window.location.href='index.html'" style="color:rgba(248,113,113,.75)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-label">Logout</span>
+        </button>
+        <span class="nav-tooltip">Logout</span>
+      </div>
+      <div class="user-wrap">
+        <div class="user-row">
+          <div class="user-av">AK</div>
+          <div class="user-info">
+            <div class="user-name">Alex Kim</div>
+            <div class="user-role">Admin · Analyst</div>
+          </div>
+        </div>
+        <span class="nav-tooltip">Alex Kim</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main" id="main">
+  <header class="topbar">
+    <div>
+      <span class="topbar-title">Reports</span>
+      <span class="topbar-sub">/ PDF Downloads</span>
+    </div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="Search reports…" id="search-input" oninput="filterTable()" aria-label="Search reports"/>
+      </div>
+      <button class="icon-btn" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </button>
+      <button class="btn-dl-all" id="btn-dl-all" onclick="downloadAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download All PDFs
+      </button>
+    </div>
+  </header>
+
+  <main class="content" id="main-content">
+
+    <!-- Stats row -->
+    <div class="stats-row" aria-label="Report statistics">
+      <div class="stat-card">
+        <div class="stat-icon si-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">6</div>
+          <div class="stat-lbl">Total Reports</div>
+          <span class="stat-change neutral">↑ 2 new</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">3</div>
+          <div class="stat-lbl">High Potential</div>
+          <span class="stat-change up">↑ IRI ≥ 70</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-downloaded">0</div>
+          <div class="stat-lbl">Downloaded</div>
+          <span class="stat-change neutral">This session</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="stat-val">Today</div>
+          <div class="stat-lbl">Last Updated</div>
+          <span class="stat-change up">Data current</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="section-header">
+      <div>
+        <div class="section-title">Project Reports</div>
+        <div class="section-sub">All projects · Sorted by IRI score · Click Download to get PDF report</div>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter by classification">
+        <button class="filter-btn active" id="f-all" onclick="setFilter('all')">All</button>
+        <button class="filter-btn" id="f-high" onclick="setFilter('high')">High Potential</button>
+        <button class="filter-btn" id="f-promising" onclick="setFilter('promising')">Promising</button>
+        <button class="filter-btn" id="f-review" onclick="setFilter('review')">Needs Review</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div>
+          <div class="table-label">All Project Reports</div>
+          <div class="table-meta" id="table-meta">Showing 6 of 6 reports</div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn-outline" onclick="showToast('CSV exported successfully!')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+          <button class="btn-outline" onclick="showToast('Report view printed!')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="dl-progress-wrap" id="dl-progress-wrap">
+        <div class="dl-progress-bar-bg">
+          <div class="dl-progress-fill" id="dl-progress-fill"></div>
+        </div>
+        <div class="dl-progress-label" id="dl-progress-label">Preparing downloads…</div>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table aria-label="Project reports table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Project</th>
+              <th>Category</th>
+              <th>IRI Score</th>
+              <th>Classification</th>
+              <th>Stage</th>
+              <th>Report Size</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody id="reports-tbody">
+            <!-- Injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Downloads -->
+    <div style="margin-top:32px">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Recent Downloads</div>
+          <div class="section-sub" id="recent-sub">No downloads yet this session</div>
+        </div>
+      </div>
+      <div class="recent-grid" id="recent-grid">
+        <div style="color:var(--gray-400);font-size:.85rem;padding:24px 0;grid-column:1/-1;text-align:center">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 10px;display:block;color:var(--gray-300)">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download a report above to see it here
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <div class="toast-icon" id="toast-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </div>
+  <span class="toast-txt" id="toast-txt">Done!</span>
+</div>
+
+<script>
+/* Data */
+const PROJECTS = [
+  {id:1,title:"NovaMed AI",founder:"Dr. Sarah Chen",role:"CEO & Co-founder",category:"health",catLabel:"Healthcare",iri:91,stage:"growth",size:"2.4 MB",color:"#10b981"},
+  {id:2,title:"ClearPay",founder:"Jordan Wells",role:"Founder & CTO",category:"fin",catLabel:"FinTech",iri:84,stage:"scale",size:"1.9 MB",color:"#f59e0b"},
+  {id:3,title:"LearnLoop",founder:"Priya Nair",role:"CEO",category:"edu",catLabel:"EdTech",iri:77,stage:"growth",size:"2.1 MB",color:"#8b5cf6"},
+  {id:4,title:"SolarGrid Ops",founder:"Marcus Liu",role:"Founder",category:"green",catLabel:"GreenTech",iri:72,stage:"mvp",size:"1.7 MB",color:"#06b6d4"},
+  {id:5,title:"CartSync",founder:"Emily Ross",role:"Co-founder & CPO",category:"retail",catLabel:"Retail",iri:48,stage:"idea",size:"1.3 MB",color:"#f43f5e"},
+  {id:6,title:"DevFlow",founder:"Kai Tanaka",role:"CTO & Co-founder",category:"tech",catLabel:"Technology",iri:38,stage:"mvp",size:"1.5 MB",color:"#3b82f6"},
+];
+
+let activeFilter = 'all';
+let searchVal = '';
+let downloadedCount = 0;
+let recentDownloads = [];
+
+function classify(iri) {
+  if(iri >= 75) return {label:'High Potential', cls:'class-high-potential', filter:'high'};
+  if(iri >= 55) return {label:'Promising', cls:'class-promising', filter:'promising'};
+  if(iri >= 40) return {label:'Needs Review', cls:'class-needs-review', filter:'review'};
+  return {label:'High Risk', cls:'class-high-risk', filter:'risk'};
+}
+function iriClass(s){return s>=70?'iri-high-pill':s>=50?'iri-mid-pill':'iri-low-pill'}
+function iriFill(s){return s>=70?'fill-high':s>=50?'fill-mid':'fill-low'}
+function stageClass(s){const m={idea:'stage-idea',mvp:'stage-mvp',growth:'stage-growth',scale:'stage-scale'};return m[s]||'stage-idea'}
+function stageLabel(s){const m={idea:'Idea',mvp:'MVP',growth:'Growth',scale:'Scaling'};return m[s]||s}
+function initials(name){return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+
+function getFiltered(){
+  let list = [...PROJECTS].sort((a,b)=>b.iri-a.iri);
+  if(activeFilter==='high') list=list.filter(p=>p.iri>=75);
+  else if(activeFilter==='promising') list=list.filter(p=>p.iri>=55&&p.iri<75);
+  else if(activeFilter==='review') list=list.filter(p=>p.iri>=40&&p.iri<55);
+  if(searchVal) list=list.filter(p=>
+    p.title.toLowerCase().includes(searchVal)||
+    p.founder.toLowerCase().includes(searchVal)||
+    p.catLabel.toLowerCase().includes(searchVal)
+  );
+  return list;
+}
+
+function renderTable(){
+  const list = getFiltered();
+  const tbody = document.getElementById('reports-tbody');
+  document.getElementById('table-meta').textContent = `Showing ${list.length} of ${PROJECTS.length} reports`;
+
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:60px 20px;color:var(--gray-400)">No reports match your filters.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map((p,i)=>{
+    const c = classify(p.iri);
+    return `
+    <tr id="row-${p.id}">
+      <td><span style="font-size:.75rem;font-weight:700;color:var(--gray-400)">${String(i+1).padStart(2,'0')}</span></td>
+      <td>
+        <div class="proj-cell">
+          <div class="proj-av" style="background:${p.color}">${initials(p.title)}</div>
+          <div>
+            <div class="proj-name">${p.title}</div>
+            <div class="proj-founder">${p.founder} · ${p.role}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="cat-badge cat-${p.category}">${p.catLabel}</span></td>
+      <td>
+        <div class="iri-cell">
+          <span class="iri-pill ${iriClass(p.iri)}">${p.iri}</span>
+          <div class="iri-mini-bar"><div class="iri-mini-fill ${iriFill(p.iri)}" style="width:${p.iri}%"></div></div>
+        </div>
+      </td>
+      <td><span class="class-badge ${c.cls}"><span class="class-dot"></span>${c.label}</span></td>
+      <td><span class="stage-tag ${stageClass(p.stage)}">${stageLabel(p.stage)}</span></td>
+      <td><span style="font-size:.78rem;color:var(--gray-500);font-weight:500">${p.size}</span></td>
+      <td>
+        <button class="btn-download" id="btn-dl-${p.id}" onclick="downloadPDF(${p.id})" aria-label="Download PDF for ${p.title}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PDF
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function downloadPDF(id){
+  const p = PROJECTS.find(x=>x.id===id);
+  if(!p) return;
+  const btn = document.getElementById('btn-dl-'+id);
+  if(!btn || btn.disabled) return;
+
+  // animate button
+  btn.disabled = true;
+  btn.classList.add('downloading');
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="spin" style="width:14px;height:14px"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Preparing…`;
+
+  setTimeout(()=>{
+    btn.classList.remove('downloading');
+    btn.classList.add('done');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg> Downloaded`;
+
+    downloadedCount++;
+    document.getElementById('stat-downloaded').textContent = downloadedCount;
+
+    // add to recent
+    const now = new Date();
+    const ts = now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    recentDownloads.unshift({...p, ts});
+    renderRecent();
+
+    showToast(`"${p.title}" PDF downloaded!`);
+  }, 1800);
+}
+
+function downloadAll(){
+  const list = getFiltered();
+  if(!list.length){ showToast('No reports to download.'); return; }
+
+  const progressWrap = document.getElementById('dl-progress-wrap');
+  const progressFill = document.getElementById('dl-progress-fill');
+  const progressLabel = document.getElementById('dl-progress-label');
+  progressWrap.classList.add('show');
+
+  const btn = document.getElementById('btn-dl-all');
+  btn.disabled = true;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="spin" style="width:16px;height:16px"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Downloading…`;
+
+  let i = 0;
+  const interval = setInterval(()=>{
+    if(i >= list.length){
+      clearInterval(interval);
+      progressFill.style.width = '100%';
+      progressLabel.textContent = `All ${list.length} reports downloaded!`;
+      btn.disabled = false;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg> All Downloaded`;
+      setTimeout(()=>{
+        progressWrap.classList.remove('show');
+        progressFill.style.width='0%';
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download All PDFs`;
+      }, 2500);
+      showToast(`All ${list.length} reports downloaded successfully!`);
+      return;
+    }
+    const p = list[i];
+    const pct = Math.round(((i+1)/list.length)*100);
+    progressFill.style.width = pct+'%';
+    progressLabel.textContent = `Downloading "${p.title}" (${i+1} of ${list.length})…`;
+    // trigger individual
+    const btn2 = document.getElementById('btn-dl-'+p.id);
+    if(btn2 && !btn2.disabled) downloadPDF(p.id);
+    i++;
+  }, 900);
+}
+
+function renderRecent(){
+  const grid = document.getElementById('recent-grid');
+  const sub = document.getElementById('recent-sub');
+  if(!recentDownloads.length){
+    sub.textContent = 'No downloads yet this session';
+    grid.innerHTML = `<div style="color:var(--gray-400);font-size:.85rem;padding:24px 0;grid-column:1/-1;text-align:center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 10px;display:block;color:var(--gray-300)">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Download a report above to see it here</div>`;
+    return;
+  }
+  sub.textContent = `${recentDownloads.length} download${recentDownloads.length>1?'s':''} this session`;
+  const c = classify;
+  grid.innerHTML = recentDownloads.slice(0,6).map(p=>{
+    const cl = c(p.iri);
+    return `<div class="recent-card">
+      <div class="recent-card-top">
+        <div class="recent-card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+        <span class="recent-ts">${p.ts}</span>
+      </div>
+      <div>
+        <div class="recent-name">${p.title}</div>
+        <div class="recent-meta">${p.founder}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="class-badge ${cl.cls}" style="font-size:.7rem;padding:3px 8px"><span class="class-dot"></span>${cl.label}</span>
+        <span class="recent-size">${p.size}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f){
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-'+f)?.classList.add('active');
+  renderTable();
+}
+
+function filterTable(){
+  searchVal = document.getElementById('search-input').value.toLowerCase().trim();
+  renderTable();
+}
+
+let toastTimer;
+function showToast(msg, isError=false){
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  document.getElementById('toast-txt').textContent = msg;
+  icon.style.background = isError ? 'rgba(239,68,68,.2)' : 'rgba(34,197,94,.2)';
+  icon.style.color = isError ? '#f87171' : '#4ade80';
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+/* Sidebar Toggle */
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  const main = document.getElementById('main');
+  const collapsed = sb.classList.toggle('collapsed');
+  main.classList.toggle('expanded', collapsed);
+  localStorage.setItem('vl-sidebar-collapsed', collapsed ? '1' : '0');
+}
+(function(){
+  if(localStorage.getItem('vl-sidebar-collapsed') === '1'){
+    document.getElementById('sidebar').classList.add('collapsed');
+    document.getElementById('main').classList.add('expanded');
+  }
+})();
+
+/* Init */
+renderTable();
+renderRecent();
+</script>
+</body>
+</html>
